@@ -11,7 +11,7 @@ data class SyncOutcome(val action: SyncAction, val nextAttemptAt: Long? = null) 
             if (status == 200) return SyncOutcome(SyncAction.DELIVERED)
             if (status == 401 || status == 403 || status in 300..399) return SyncOutcome(SyncAction.RECONNECT)
             if (status != null && status != 429 && status !in 500..599 || attempts >= 19) return SyncOutcome(SyncAction.FAILED)
-            val backoff = minOf(3600000L, 30000L * (1L shl attempts.coerceIn(0, 18)))
+            val backoff = minOf(3600000L, 5000L * (1L shl attempts.coerceIn(0, 18)))
             val serverTime = if (status == 429 && retryAfter != null) {
                 try {
                     retryAfter.trim().toLongOrNull()?.let { seconds ->

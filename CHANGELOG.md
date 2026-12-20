@@ -3,6 +3,12 @@
 Mudanças notáveis do app Android do Ticket CRM. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 1.5.6 (código 13) — local, sem tag
+
+- **Envio do PIX mais rápido após falha:** a nova tentativa começa em 5 s (antes 30 s) e dobra a cada falha
+  (antes: 30 s, 1 min, 2 min…, até 3,5 min para o terceiro retry). O WorkManager recupera em 10 s e o timeout
+  de rede sobe de 10 s para 20 s, para não abortar conexão lenta do celular.
+
 ## 1.5.5 (código 12) — local, sem tag
 
 - **Captura:** o app pede o vínculo do listener de notificações ao abrir, a cada heartbeat (15 min) e no

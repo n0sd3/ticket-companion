@@ -35,7 +35,7 @@ Limite conhecido: sem token FCM, notificações com o app fechado dependem de a 
 - **Não existem parsers bancários HIGH nesta versão:** faltam amostras reais anonimizadas. O genérico produz MEDIUM; casos não reconhecidos ficam no histórico e não são enviados.
 - O fingerprint inclui pacote, título/texto normalizados, valor e minuto da notificação. Repostagens no mesmo minuto são deduplicadas. Dois recebimentos de conteúdo idêntico no mesmo minuto também podem colidir: esta é uma limitação conhecida dessa heurística.
 - O evento é persistido antes do envio imediato (timeout HTTP de 10 segundos). Um worker expedited já fica agendado como recuperação. Listener e worker compartilham o mesmo sincronizador e `eventId`.
-- A fila envia até 20 eventos por chamada. O próximo horário elegível de cada evento usa backoff de 30 segundos até 1 hora (ou `Retry-After` maior) e termina após 20 tentativas por evento. O backoff nativo do WorkManager e o Android podem executar depois desse horário: não há garantia de execução dentro de 1 hora. Falhas terminais podem ser reenviadas explicitamente no histórico.
+- A fila envia até 20 eventos por chamada. O próximo horário elegível de cada evento usa backoff de 5 segundos (dobra a cada falha) até 1 hora (ou `Retry-After` maior) e termina após 20 tentativas por evento. O backoff nativo do WorkManager e o Android podem executar depois desse horário: não há garantia de execução dentro de 1 hora. Falhas terminais podem ser reenviadas explicitamente no histórico.
 - 401/403 e redirects pedem reconexão. 400/409 são terminais; `ERROR` de um item não invalida os irmãos do lote. `REJECTED` é um resultado entregue ao CRM.
 - Heartbeat informa acesso ao listener e versão do app a cada evento e pelo WorkManager a cada 15 minutos. O Android pode adiar trabalho em segundo plano; não é um relógio exato.
 
@@ -70,7 +70,7 @@ Kotlin/Compose, Hilt, Room, Retrofit/OkHttp e WorkManager; JDK 17 e Android SDK 
 
 Testes locais usam JUnit, Robolectric, Room em memória e MockWebServer. A compilação release usa R8; as classes Gson da API e das conexões possuem regras de preservação. O APK sai em `app/build/outputs/apk/release/app-release.apk`.
 
-Versão atual: `versionName=1.5.5`, `versionCode=12` (a atualização pelo app só reconhece versão maior que a instalada). Não representa uma publicação até existir a tag. Um APK de validação assinado com chave debug local não é um release distribuível.
+Versão atual: `versionName=1.5.6`, `versionCode=13` (a atualização pelo app só reconhece versão maior que a instalada). Não representa uma publicação até existir a tag. Um APK de validação assinado com chave debug local não é um release distribuível.
 
 Antes de produção, validar em aparelho real: acesso ao listener, notificação de banco real anonimizada, captura durante suspensão, recuperação offline, token de outra empresa, troca de empresa e os resultados MATCHED/AMBIGUOUS/UNMATCHED no CRM. Não houve deploy ou teste E2E contra a stack nesta etapa.
 

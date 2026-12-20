@@ -14,10 +14,10 @@ class TicketApiFactory(val allowHttp: Boolean = BuildConfig.DEBUG) {
         val client = OkHttpClient.Builder()
             .followRedirects(false)
             .followSslRedirects(false)
-            .callTimeout(10, TimeUnit.SECONDS)
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(10, TimeUnit.SECONDS)
-            .writeTimeout(10, TimeUnit.SECONDS)
+            .callTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
             .addInterceptor(HostPinnedAuthInterceptor(origin, token, deviceId))
         if (BuildConfig.DEBUG) client.addInterceptor(HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.HEADERS

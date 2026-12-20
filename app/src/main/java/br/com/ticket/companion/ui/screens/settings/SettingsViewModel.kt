@@ -70,7 +70,7 @@ class SettingsViewModel @Inject constructor(
             serverUrl = active?.serverUrl.orEmpty(), companyName = active?.companyName.orEmpty(), tokenName = active?.tokenName.orEmpty(),
             monitoredApps = monitoredAppDao.all().map { MonitoredAppUi(it.packageId, it.label, it.active, icon(it.packageId)) },
             notifySyncSuccess = secureStorage.notifySyncSuccess, notifySyncError = secureStorage.notifySyncError,
-            appVersion = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.5.5"
+            appVersion = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.5.6"
         )
     }
 

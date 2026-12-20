@@ -44,7 +44,7 @@ class EventSyncer @Inject constructor(private val dao: NotificationDao, private 
                     val results = response.body()?.results.orEmpty().associateBy { it.eventId }
                     events.forEach { event ->
                         val result = results[event.id]
-                        if (result == null || result.status !in setOf("MATCHED", "AMBIGUOUS", "UNMATCHED", "DUPLICATE", "REJECTED", "ERROR")) retry(event, now + 30_000, "INVALID_RESPONSE", "Resposta sem resultado válido para o evento")
+                        if (result == null || result.status !in setOf("MATCHED", "AMBIGUOUS", "UNMATCHED", "DUPLICATE", "REJECTED", "ERROR")) retry(event, now + 5_000, "INVALID_RESPONSE", "Resposta sem resultado válido para o evento")
                         else if (result.status == "ERROR") dao.markFailed(
                             event.id, event.attempts + 1, "HTTP_${result.statusCode ?: 400}",
                             result.error ?: result.reason ?: "Evento rejeitado"
@@ -74,7 +74,7 @@ class EventSyncer @Inject constructor(private val dao: NotificationDao, private 
         } catch (_: Exception) {
             events.forEach { event ->
                 val outcome = SyncOutcome.fromHttp(null, event.attempts, now = now)
-                retry(event, outcome.nextAttemptAt ?: now + 30_000, "NETWORK", "Falha de conexão")
+                retry(event, outcome.nextAttemptAt ?: now + 5_000, "NETWORK", "Falha de conexão")
             }
             if (dao.countPending(connection.id) > 0) SyncRun.RETRY else SyncRun.SUCCESS
         } finally {

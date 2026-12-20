@@ -21,7 +21,7 @@ class SyncOutcomeTest {
         listOf(null, 429, 500, 502, 503, 504).forEach {
             val result = SyncOutcome.fromHttp(it, 0, now = 1000L)
             assertEquals(SyncAction.RETRY, result.action)
-            assertEquals(31000L, result.nextAttemptAt)
+            assertEquals(6000L, result.nextAttemptAt)
             assertEquals(3601000L, SyncOutcome.fromHttp(it, 18, now = 1000L).nextAttemptAt)
             assertEquals(SyncAction.FAILED, SyncOutcome.fromHttp(it, 19).action)
         }
@@ -30,6 +30,6 @@ class SyncOutcomeTest {
     @Test fun `rate limit respects retry after seconds or HTTP date`() {
         assertEquals(121000L, SyncOutcome.fromHttp(429, 0, "120", 1000L).nextAttemptAt)
         assertEquals(120000L, SyncOutcome.fromHttp(429, 0, "Thu, 1 Jan 1970 00:02:00 GMT", 1000L).nextAttemptAt)
-        assertEquals(31000L, SyncOutcome.fromHttp(429, 0, "invalid", 1000L).nextAttemptAt)
+        assertEquals(6000L, SyncOutcome.fromHttp(429, 0, "invalid", 1000L).nextAttemptAt)
     }
 }
